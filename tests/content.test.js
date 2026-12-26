@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { rm } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
 import { startTestApp } from './helpers.js';
 
 let api;
@@ -52,8 +50,8 @@ test('uploaded photos stay hidden until published, can be reordered, and are del
   const made = await as('post', '/admin/gallery').field({ caption: 'Us', category: 'Family' }).attach('file', PNG, 'us.png');
   assert.equal(made.status, 201);
   const { id, url } = made.body.data;
-  const file = new URL(`../uploads/${url.split('/').pop()}`, import.meta.url);
-  assert.ok(existsSync(file));
+  const status = async () => (await api.call('get', `/${url}`)).status;
+  assert.equal(await status(), 200);
   const listed = async () => (await api.call('get', '/gallery?limit=100')).body;
   assert.equal((await listed()).data.some((i) => i.id === id), false);
 
@@ -66,8 +64,20 @@ test('uploaded photos stay hidden until published, can be reordered, and are del
   assert.equal((await api.call('get', '/gallery?category=Family')).body.data.length, 1);
 
   await as('delete', `/admin/gallery/${id}`);
-  assert.equal(existsSync(file), false);
-  await rm(file, { force: true });
+  assert.equal(await status(), 404);
+});
+
+test('stored files are sent whole, in parts, and with their real type', async () => {
+  const { url } = (await as('post', '/admin/media').attach('file', PNG, 'us.png')).body.data;
+  const whole = await api.call('get', `/${url}`);
+  assert.equal(whole.headers['content-type'], 'image/png');
+  assert.deepEqual(whole.body, PNG);
+  const part = await api.call('get', `/${url}`).set('Range', 'bytes=1-3');
+  assert.equal(part.status, 206);
+  assert.equal(part.body.toString(), 'PNG');
+  assert.equal(part.headers['content-range'], `bytes 1-3/${PNG.length}`);
+  assert.equal((await api.call('get', `/${url}`).set('Range', 'bytes=9999-')).status, 416);
+  assert.equal((await api.call('get', `/${url}`).set('If-None-Match', whole.headers.etag)).status, 304);
 });
 
 test('a hidden site reveals nothing but names and refuses forms', async () => {

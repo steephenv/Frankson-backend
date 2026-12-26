@@ -6,7 +6,7 @@ const text = (max) => z.string().trim().max(max);
 const required = (max, message) => z.string({ error: message }).trim().min(1, message).max(max);
 const flag = z.preprocess((v) => (v === 'true' ? true : v === 'false' ? false : v), z.boolean());
 
-const MEDIA = /^(https:\/\/[^\s"'<>]+|http:\/\/localhost(:\d+)?\/[^\s"'<>]+|assets\/[\w./-]+)$/;
+const MEDIA = /^(https:\/\/[^\s"'<>]+|(assets|media)\/[\w./-]+)$/;
 const mediaUrl = text(500).refine((v) => v === '' || (MEDIA.test(v) && !v.includes('..')), 'Use an uploaded file or an https:// address');
 const link = text(500).refine((v) => v === '' || /^https:\/\/[^\s"'<>]+$/.test(v), 'Use an address starting with https://');
 

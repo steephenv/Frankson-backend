@@ -18,6 +18,5 @@ services:
       - { key: COOKIE_SAMESITE, value: none }
       - { key: FRONTEND_ORIGINS, sync: false }
       - { key: MONGODB_URI, sync: false }
-      - { key: CLOUDINARY_CLOUD_NAME, sync: false }
-      - { key: CLOUDINARY_API_KEY, sync: false }
-      - { key: CLOUDINARY_API_SECRET, sync: false }
+      # Uploads are kept in MongoDB. To use Cloudinary instead, add CLOUDINARY_CLOUD_NAME,
+      # CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in the dashboard.

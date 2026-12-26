@@ -4,7 +4,7 @@ const gallerySchema = new mongoose.Schema({
   url: { type: String, required: true, maxlength: 500 },
   posterUrl: { type: String, maxlength: 500, default: '' },
   publicId: { type: String, default: '' },
-  storage: { type: String, enum: ['cloudinary', 'local', 'static'], required: true },
+  storage: { type: String, enum: ['cloudinary', 'database', 'static'], required: true },
   mediaType: { type: String, enum: ['image', 'video'], default: 'image' },
   width: Number,
   height: Number,

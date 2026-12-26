@@ -1,6 +1,6 @@
 import { Wish } from '../models/Wish.js';
 import { getWedding, isSitePublished } from '../services/weddingService.js';
-import { removeMedia, storeMedia } from '../services/cloudinaryService.js';
+import { removeMedia, storeMedia } from '../services/mediaService.js';
 import { notifyNewWish } from '../services/emailService.js';
 import { ApiError, pageMeta, sendSuccess } from '../utils/apiResponse.js';
 

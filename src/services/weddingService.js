@@ -1,7 +1,6 @@
 import { Wedding } from '../models/Wedding.js';
 import { Event } from '../models/Event.js';
 import { ApiError } from '../utils/apiResponse.js';
-import { canUpload } from './cloudinaryService.js';
 
 export async function getWedding() {
   const wedding = await Wedding.findOne({ key: 'main' });
@@ -17,10 +16,7 @@ export function presentSite(site, { preview = false } = {}) {
   if (!plain.publication.sitePublished && !preview) {
     return { couple: plain.couple, publication: { sitePublished: false } };
   }
-  return {
-    ...plain,
-    features: { photoUploads: canUpload() },
-  };
+  return plain;
 }
 
 export const presentEvent = (event, version = event.live) => ({

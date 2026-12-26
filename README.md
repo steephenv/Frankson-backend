@@ -11,7 +11,7 @@ npm install
 npm run dev:local
 ```
 
-This needs no accounts. It starts a private MongoDB in `.local-db/`, adds sample content, stores uploads in `uploads/`, and prints an admin login. The first run downloads MongoDB. Delete `.local-db/` to start again.
+This needs no accounts. It starts a private MongoDB in `.local-db/`, adds sample content, and prints an admin login. The first run downloads MongoDB. Delete `.local-db/` to start again.
 
 To use your own database instead, copy `.env.example` to `.env`, fill it in, then:
 
@@ -32,7 +32,7 @@ For someone who should only handle part of the site, add `--role editor --permis
 ## Deploy
 
 1. **MongoDB Atlas**: create a cluster and a database user limited to `readWrite` on the `wedding` database. Under Network Access, allow your host's outbound addresses. Copy the connection string and add `/wedding` before any `?`.
-2. **Cloudinary**: copy the cloud name, API key and secret. Without them, production refuses uploads and guests are not offered a photo field.
+2. **Cloudinary**: copy the cloud name, API key and secret. Optional: left blank, uploads are kept in MongoDB and served by this API, up to 40 MB a file and 400 MB in total. Adding the keys later affects new uploads only; earlier ones keep working.
 3. **Render or Railway**: on Render, choose New > Blueprint and pick this repository; `render.yaml` fills in everything except your own keys. Elsewhere, create a Node web service with build command `npm ci --omit=dev`, start command `npm start`, health check `/api/health`.
 4. **Environment variables**: set everything in `.env.example`. In particular:
    - `NODE_ENV=production`
@@ -56,6 +56,7 @@ Success: `{ "success": true, "data", "meta", "message" }`. Failure: `{ "success"
 | `GET /api/gallery?page&limit&category` | Published photographs and video |
 | `GET /api/wishes?page&limit&featured` | Approved letters |
 | `POST /api/wishes` | JSON, or multipart with an optional `photo`. Always starts as pending |
+| `GET /api/media/:name` | An uploaded file, when Cloudinary is not used |
 | `GET /api/health` | Status |
 
 | Admin, under `/api/admin` | |

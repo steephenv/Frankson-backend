@@ -1,6 +1,6 @@
 /**
  * Runs the API with no accounts or configuration: a private MongoDB in .local-db,
- * sample content, uploads in ./uploads, and an admin with a random password.
+ * sample content, and an admin with a random password.
  */
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';

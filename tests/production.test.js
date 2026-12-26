@@ -12,9 +12,10 @@ test('production cookies are sent over HTTPS only', async () => {
   assert.match((await api.signIn()).cookie, /Secure/);
 });
 
-test('without Cloudinary, production refuses uploads instead of writing to a temporary disk', async () => {
+test('without Cloudinary, uploads are kept in the database', async () => {
   const as = await api.signIn();
-  assert.equal((await as('post', '/admin/gallery').attach('file', PNG, 'us.png')).status, 503);
-  assert.equal((await api.call('get', '/wedding')).body.data.features.photoUploads, false);
+  const made = await as('post', '/admin/gallery').attach('file', PNG, 'us.png');
+  assert.equal(made.status, 201);
+  assert.match(made.body.data.url, /^media\/[\w-]+\.png$/);
   assert.equal((await api.call('get', '/health')).status, 200);
 });

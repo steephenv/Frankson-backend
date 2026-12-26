@@ -1,6 +1,6 @@
 import { Gallery } from '../models/Gallery.js';
 import { isSitePublished } from '../services/weddingService.js';
-import { removeMedia, storeMedia } from '../services/cloudinaryService.js';
+import { removeMedia, storeMedia } from '../services/mediaService.js';
 import { ApiError, pageMeta, sendSuccess } from '../utils/apiResponse.js';
 
 export const presentGalleryItem = (item) => ({
