@@ -1,0 +1,23 @@
+# Render Blueprint: Render > New > Blueprint > choose this repository.
+# Values marked "sync: false" are asked for in the Render dashboard and never stored here.
+services:
+  - type: web
+    name: frankson-backend
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: JWT_SECRET, generateValue: true }
+      # Change to "lax" once the site and API share one domain (www. and api.)
+      - { key: COOKIE_SAMESITE, value: none }
+      - { key: FRONTEND_ORIGINS, sync: false }
+      - { key: MONGODB_URI, sync: false }
+      - { key: CLOUDINARY_CLOUD_NAME, sync: false }
+      - { key: CLOUDINARY_API_KEY, sync: false }
+      - { key: CLOUDINARY_API_SECRET, sync: false }
