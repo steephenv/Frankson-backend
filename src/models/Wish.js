@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 
+// New letters are approved on arrival. "pending" remains for holding one back.
 export const WISH_STATUSES = ['pending', 'approved', 'rejected'];
 
 const wishSchema = new mongoose.Schema({

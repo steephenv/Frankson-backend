@@ -55,7 +55,7 @@ Success: `{ "success": true, "data", "meta", "message" }`. Failure: `{ "success"
 | `GET /api/wedding` `GET /api/events` | Published content |
 | `GET /api/gallery?page&limit&category` | Published photographs and video |
 | `GET /api/wishes?page&limit&featured` | Approved letters |
-| `POST /api/wishes` | JSON, or multipart with an optional `photo`. Always starts as pending |
+| `POST /api/wishes` | JSON, or multipart with an optional `photo`. Appears on the site at once; `status` and `featured` cannot be set by guests |
 | `GET /api/media/:name` | An uploaded file, when Cloudinary is not used |
 | `GET /api/health` | Status |
 

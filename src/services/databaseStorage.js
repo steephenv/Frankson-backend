@@ -22,7 +22,7 @@ export async function saveToDatabase(file) {
   if ((used?.total ?? 0) + size > MAX_TOTAL) {
     throw new ApiError(507, 'The photo storage is full. Delete some photographs or videos first.');
   }
-  const name = `${randomUUID()}.${file.ext}`; // random, so a letter waiting for approval cannot be guessed
+  const name = `${randomUUID()}.${file.ext}`; // random, so files that are not public cannot be guessed
   await pipeline(createReadStream(file.path), bucket().openUploadStream(name, { metadata: { type: TYPES[file.ext] } }));
   return { url: `media/${name}`, publicId: name };
 }

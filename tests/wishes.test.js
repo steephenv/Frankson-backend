@@ -9,19 +9,16 @@ after(() => api.stop());
 const letter = { name: 'Maya', relationship: 'Friend', message: 'With all my love' };
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
-test('a new letter stays private until approved', async () => {
+test('a new letter appears at once and can be taken down', async () => {
   const as = await api.signIn();
-  const sent = await api.call('post', '/wishes').send({ ...letter, status: 'approved', featured: true });
+  const sent = await api.call('post', '/wishes').send({ ...letter, status: 'rejected', featured: true });
   assert.equal(sent.status, 201);
 
   const listed = async () => (await api.call('get', '/wishes?limit=50')).body.data.find((w) => w.name === 'Maya');
-  assert.equal(await listed(), undefined);
+  const wish = await listed();
+  assert.equal(wish.featured, false, 'guests cannot feature their own letter');
 
-  const [wish] = (await as('get', '/admin/wishes?status=pending')).body.data;
-  assert.equal(wish.status, 'pending');
-  assert.equal(wish.featured, false);
-
-  await as('patch', `/admin/wishes/${wish.id}`).send({ status: 'approved', featured: true });
+  await as('patch', `/admin/wishes/${wish.id}`).send({ featured: true });
   const shown = await listed();
   assert.equal(shown.featured, true);
   assert.equal(shown.status, undefined);
@@ -46,7 +43,7 @@ test('photos are accepted by content, not by name', async () => {
   assert.equal((await send(Buffer.concat([PNG, Buffer.alloc(9 * 1024 * 1024)]), 'big.png')).status, 413);
 
   const as = await api.signIn();
-  const { data } = (await as('get', '/admin/wishes?status=pending&limit=100')).body;
+  const { data } = (await as('get', '/admin/wishes?limit=100')).body;
   for (const wish of data.filter((w) => w.photoUrl)) await as('delete', `/admin/wishes/${wish.id}`);
 });
 

@@ -40,7 +40,7 @@ export async function getDashboard(req, res) {
     Wish.countDocuments({ status: 'approved' }),
     Gallery.countDocuments(),
     Gallery.countDocuments({ published: false }),
-    Wish.find({ status: 'pending' }).sort({ createdAt: -1 }).limit(4),
+    Wish.find({ status: { $ne: 'rejected' } }).sort({ createdAt: -1 }).limit(4),
   ]);
   const { couple, weddingDate, timezone, publication } = wedding.live;
   sendSuccess(res, {

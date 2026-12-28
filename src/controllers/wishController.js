@@ -31,13 +31,14 @@ export async function createWish(req, res) {
   if (!publication.sitePublished || !publication.guestbookOpen) throw new ApiError(403, 'The guestbook is closed.');
 
   const { website, ...fields } = req.valid.body;
-  const message = 'Your letter is on its way to the couple. It will appear here once they have read it.';
+  const message = 'Thank you. Your letter is now with the others, for everyone to read.';
   // A filled honeypot is a bot. Answer as usual so it learns nothing.
   if (website) return sendSuccess(res, { status: 201, message });
 
   const photo = req.upload && await storeMedia(req.upload, 'wishes');
   try {
-    const wish = await Wish.create({ ...fields, photo, status: 'pending', featured: false });
+    // Shown at once, by the couple's choice. They can take any letter down in the dashboard.
+    const wish = await Wish.create({ ...fields, photo, status: 'approved', featured: false });
     notifyNewWish(wish);
   } catch (error) {
     if (photo) await removeMedia(photo);

@@ -29,5 +29,5 @@ async function send(subject, rows) {
 export const notifyNewWish = (wish) => send(`A new letter from ${wish.name}`, [
   ['From', `${wish.name}, ${wish.relationship}`],
   ['Letter', wish.message],
-  ['Next step', 'It stays private until you approve it in the dashboard.'],
+  ['Next step', 'It is already on the website. You can take it down in the dashboard.'],
 ]);
