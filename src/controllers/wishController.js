@@ -1,6 +1,6 @@
 import { Wish } from '../models/Wish.js';
 import { getWedding, isSitePublished } from '../services/weddingService.js';
-import { removeMedia, storeMedia } from '../services/mediaService.js';
+import { removeMedia } from '../services/mediaService.js';
 import { notifyNewWish } from '../services/emailService.js';
 import { ApiError, pageMeta, sendSuccess } from '../utils/apiResponse.js';
 
@@ -9,7 +9,6 @@ const publicView = (wish) => ({
   name: wish.name,
   relationship: wish.relationship,
   message: wish.message,
-  photoUrl: wish.photo?.url || '',
   featured: wish.featured,
   createdAt: wish.createdAt,
 });
@@ -35,15 +34,9 @@ export async function createWish(req, res) {
   // A filled honeypot is a bot. Answer as usual so it learns nothing.
   if (website) return sendSuccess(res, { status: 201, message });
 
-  const photo = req.upload && await storeMedia(req.upload, 'wishes');
-  try {
-    // Shown at once, by the couple's choice. They can take any letter down in the dashboard.
-    const wish = await Wish.create({ ...fields, photo, status: 'approved', featured: false });
-    notifyNewWish(wish);
-  } catch (error) {
-    if (photo) await removeMedia(photo);
-    throw error;
-  }
+  // Shown at once, by the couple's choice. They can take any letter down in the dashboard.
+  const wish = await Wish.create({ ...fields, status: 'approved', featured: false });
+  notifyNewWish(wish);
   return sendSuccess(res, { status: 201, message });
 }
 

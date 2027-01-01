@@ -38,7 +38,7 @@ function singleFile(field, { kinds, maxSize }) {
     await handle.read(bytes, 0, 16, 0).finally(() => handle.close());
     const type = detectType(bytes);
     if (!type || !kinds.includes(type.kind)) {
-      throw new ApiError(415, kinds.length === 1 ? 'Please choose a JPG, PNG or WebP photo.' : 'That file type is not supported.');
+      throw new ApiError(415, 'That file type is not supported.');
     }
     req.upload = { path, ...type };
     return next();
@@ -46,6 +46,5 @@ function singleFile(field, { kinds, maxSize }) {
   return [receive, inspect];
 }
 
-export const wishPhotoUpload = singleFile('photo', { kinds: ['image'], maxSize: 8 * MB });
 export const galleryUpload = singleFile('file', { kinds: ['image', 'video'], maxSize: 95 * MB });
 export const mediaUpload = singleFile('file', { kinds: ['image', 'video', 'audio'], maxSize: 95 * MB });

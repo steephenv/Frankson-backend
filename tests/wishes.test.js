@@ -7,7 +7,6 @@ before(async () => { api = await startTestApp(); });
 after(() => api.stop());
 
 const letter = { name: 'Maya', relationship: 'Friend', message: 'With all my love' };
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
 test('a new letter appears at once and can be taken down', async () => {
   const as = await api.signIn();
@@ -35,16 +34,13 @@ test('missing and oversized fields are reported by name', async () => {
   assert.deepEqual(res.body.errors.map((e) => e.field).sort(), ['message', 'name', 'relationship']);
 });
 
-test('photos are accepted by content, not by name', async () => {
-  const send = (buffer, name) => api.call('post', '/wishes').field(letter).attach('photo', buffer, name);
-  assert.equal((await send(PNG, 'us.png')).status, 201);
-  assert.equal((await send(Buffer.from('<script>alert(1)</script> padding'), 'us.png')).status, 415);
-  assert.equal((await send(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), 'us.svg')).status, 415);
-  assert.equal((await send(Buffer.concat([PNG, Buffer.alloc(9 * 1024 * 1024)]), 'big.png')).status, 413);
-
+test('letters do not take photos', async () => {
+  const sent = await api.call('post', '/wishes').send({ ...letter, name: 'Photo', photo: { url: 'https://example.com/x.jpg' } });
+  assert.equal(sent.status, 201);
   const as = await api.signIn();
-  const { data } = (await as('get', '/admin/wishes?limit=100')).body;
-  for (const wish of data.filter((w) => w.photoUrl)) await as('delete', `/admin/wishes/${wish.id}`);
+  const wish = (await api.call('get', '/wishes?limit=50')).body.data.find((w) => w.name === 'Photo');
+  assert.equal(JSON.stringify(wish).includes('example.com'), false);
+  await as('delete', `/admin/wishes/${wish.id}`);
 });
 
 test('bots that fill the hidden field are ignored', async () => {

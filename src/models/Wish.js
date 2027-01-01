@@ -7,6 +7,7 @@ const wishSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 80 },
   relationship: { type: String, required: true, trim: true, maxlength: 80 },
   message: { type: String, required: true, trim: true, maxlength: 1000 },
+  // Letters no longer take photos. Kept so an early letter's photo is deleted with it.
   photo: {
     url: { type: String, default: '' },
     publicId: { type: String, default: '' },
